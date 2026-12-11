@@ -40,9 +40,15 @@ enum AppConfig {
         guard (200..<300).contains(http.statusCode) else {
             throw BackendError.signIn(status: http.statusCode, body: String(data: data, encoding: .utf8) ?? "")
         }
-        struct Reply: Decodable { let consent_backend_url: String }
+        struct Reply: Decodable {
+            let consentBackendUrl: String?
+            let consent_backend_url: String?
+        }
         guard let reply = try? JSONDecoder().decode(Reply.self, from: data),
-              let url = URL(string: reply.consent_backend_url) else { throw BackendError.badResponse }
+              let text = reply.consentBackendUrl ?? reply.consent_backend_url,
+              let url = URL(string: text) else {
+            throw BackendError.signIn(status: http.statusCode, body: "unexpected reply: " + (String(data: data, encoding: .utf8) ?? ""))
+        }
         return url
     }
 
