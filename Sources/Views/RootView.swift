@@ -58,7 +58,7 @@ struct RootView: View {
         Binding(
             get: {
                 if consent.showPurposePrompt { return .prompt }
-                if consent.hasLoaded && !consent.hasResponded && !bannerDismissed { return .banner }
+                if consent.hasLoaded && !consent.hasResponded && !bannerDismissed && !consent.isBusy { return .banner }
                 return nil
             },
             set: { newValue in

@@ -77,8 +77,13 @@ final class ConsentStore: ObservableObject {
         PurposeCodes.save(codes)
         purposes = codes.map(ConsentPurpose.init(code:))
         resetStatuses()
+        // Keep the banner away while the prompt sheet closes, then give iOS a moment
+        // before the consent page (a web-auth session) is presented.
+        isBusy = true
+        defer { isBusy = false }
         showPurposePrompt = false
         EventLog.shared.log("purposes.set", "codes=\(codes.joined(separator: ",")) context=\(pendingContext)", ok: true)
+        try? await Task.sleep(nanoseconds: 800_000_000)
         await collect(context: pendingContext)
     }
 
