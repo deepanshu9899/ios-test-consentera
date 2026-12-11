@@ -16,8 +16,8 @@ enum AppConfig {
 
     /// Backend for the iOS SDK. SDK 2.1.0 drops the path of the address it is given, so this
     /// must be a host whose ROOT serves /consent/sessions, /validate, /withdraw, /portal-sessions.
-    /// TODO: set to the new subdomain you create for backend/index.php.
-    static let backendProxyBase = URL(string: "https://consent-ios.devdeepanshu.info")!
+    /// Serves backend/index.php (root routes).
+    static let backendProxyBase = URL(string: "https://consent-backend.devdeepanshu.info")!
 
     /// true = call POST /signin and use the per-person address it returns (needs the SDK to keep the path).
     static let perPersonBackend = false
