@@ -42,7 +42,9 @@ final class ConsentStore: ObservableObject {
         isBusy = true
         defer { isBusy = false }
         do {
-            try await service.signIn(email: clean, backendURL: AppConfig.backendURL(for: clean))
+            let backendURL = try await AppConfig.backendURL(for: clean)
+            EventLog.shared.log("backend.signin", "per-person address issued", ok: true)
+            try await service.signIn(email: clean, backendURL: backendURL)
             self.email = clean
             UserDefaults.standard.set(clean, forKey: emailKey)
             EventLog.shared.log("session.created", "email=\(clean) scheme=\(AppConfig.callbackScheme)", ok: true)

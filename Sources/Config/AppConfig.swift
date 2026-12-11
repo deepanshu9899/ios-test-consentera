@@ -14,12 +14,37 @@ enum AppConfig {
     static let identifierField = "email"                          // org identifies people by email
     static let callbackScheme = "fieldwork"                       // must match Info.plist + Callback Allowlist (fieldwork://consent)
 
-    /// Your backend proxy (4 routes: /consent/sessions, /validate, /withdraw, /portal-sessions).
+    /// Your backend (the Flutter test backend: POST /signin, then /p/<token>/consent/...).
     static let backendProxyBase = URL(string: "https://consent-backend.devdeepanshu.info")!
 
-    /// CONSENT_BACKEND_URL is per person: the address your backend returns at sign-in.
-    /// TODO: if your backend hands out a per-user address, fetch it here instead.
-    static func backendURL(for email: String) -> URL { backendProxyBase }
+    enum BackendError: LocalizedError {
+        case signIn(status: Int, body: String)
+        case badResponse
+        var errorDescription: String? {
+            switch self {
+            case let .signIn(status, body): return "Backend sign-in failed: HTTP \(status) \(body)"
+            case .badResponse: return "Backend sign-in returned an unexpected response."
+            }
+        }
+    }
+
+    /// CONSENT_BACKEND_URL is per person: POST /signin hands out the address for this email.
+    static func backendURL(for email: String) async throws -> URL {
+        var request = URLRequest(url: backendProxyBase.appendingPathComponent("signin"))
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["email": email])
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw BackendError.badResponse }
+        guard (200..<300).contains(http.statusCode) else {
+            throw BackendError.signIn(status: http.statusCode, body: String(data: data, encoding: .utf8) ?? "")
+        }
+        struct Reply: Decodable { let consent_backend_url: String }
+        guard let reply = try? JSONDecoder().decode(Reply.self, from: data),
+              let url = URL(string: reply.consent_backend_url) else { throw BackendError.badResponse }
+        return url
+    }
 
     /// Privacy portal opened from the Privacy tab (email + OTP login).
     /// TODO: replace with the exact portal URL for your organisation.

@@ -1,7 +1,7 @@
 # FIELDWORK (native iOS, SwiftUI) - Consentera test app
 
 Uses ConsenteraConsent 2.0.0. The app holds no key: the SDK talks to your backend proxy
-(`consent-backend.devdeepanshu.info`), which forwards to Consentera with X-API-Key.
+(`consent-backend.devdeepanshu.info`: `POST /signin` returns a per-person address), which forwards to Consentera with X-API-Key.
 
 ## Flow
 sign in (email) -> `ConsenteraSession` -> `validate` each purpose -> banner / checkout / Privacy tab
