@@ -1,0 +1,42 @@
+name: FIELDWORK
+options:
+  bundleIdPrefix: info.devdeepanshu
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+packages:
+  consentera-ios:
+    url: https://sdk.consentera.in/ios/consentera-ios.git
+    from: 2.0.0
+targets:
+  FIELDWORK:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    dependencies:
+      - package: consentera-ios
+        product: ConsenteraConsent
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: FIELDWORK
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # Return link: consent page sends the person back to fieldwork://consent/callback
+        CFBundleURLTypes:
+          - CFBundleURLName: info.devdeepanshu.fieldwork
+            CFBundleURLSchemes:
+              - fieldwork
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: info.devdeepanshu.fieldwork
+        PRODUCT_NAME: FIELDWORK
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"

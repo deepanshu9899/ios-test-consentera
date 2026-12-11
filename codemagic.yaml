@@ -1,0 +1,39 @@
+workflows:
+  ios-simulator:
+    name: FIELDWORK iOS simulator build
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+      vars:
+        # Optional: add APPETIZE_API_TOKEN in Codemagic (Environment variables) to auto-upload
+        APP_NAME: FIELDWORK
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate Xcode project
+        script: xcodegen generate
+      - name: Build for iOS Simulator (no signing needed)
+        script: |
+          xcodebuild -project FIELDWORK.xcodeproj \
+            -scheme FIELDWORK \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Zip the .app for Appetize
+        script: |
+          cd build/Build/Products/Debug-iphonesimulator
+          ditto -c -k --sequesterRsrc --keepParent FIELDWORK.app "$CM_BUILD_DIR/build/FIELDWORK-simulator.zip"
+      - name: Upload to Appetize (only if token is set)
+        script: |
+          if [ -n "$APPETIZE_API_TOKEN" ]; then
+            curl --http1.1 "https://$APPETIZE_API_TOKEN@api.appetize.io/v1/apps" \
+              -F "file=@$CM_BUILD_DIR/build/FIELDWORK-simulator.zip" \
+              -F "platform=ios"
+          else
+            echo "APPETIZE_API_TOKEN not set - upload build/FIELDWORK-simulator.zip manually at appetize.io"
+          fi
+    artifacts:
+      - build/FIELDWORK-simulator.zip
